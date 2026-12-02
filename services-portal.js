@@ -38,5 +38,6 @@ portal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)ret
 const back=document.createElement('button');back.className='btn';back.textContent='Voltar às profissões';back.onclick=showHome;legacy.prepend(back);
 document.addEventListener('click',e=>{if(e.target.closest('[data-view="services"],[data-go-view="services"]'))showHome();});
 new MutationObserver(()=>{if(!host.hidden)showHome();}).observe(host,{attributes:true,attributeFilter:['hidden']});
+window.addEventListener('services-published',()=>{if(selected!==null)choose(selected);});
 showHome();
 })();
