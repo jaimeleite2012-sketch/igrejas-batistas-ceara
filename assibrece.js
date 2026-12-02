@@ -416,7 +416,7 @@ async function deleteMember(id){
  await request('/rest/v1/assibrece_members?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
  if(el('contact').open)el('contact').close();
  await Promise.all([loadRows(),loadDirectory()]);
- message('Ficha duplicada excluída com sucesso.');
+ message('Ficha duplicada excluída com sucesso.');window.dispatchEvent(new Event('services-published'));
 }
 async function guarded(button,fn){if(button)button.disabled=true;try{await fn();}catch(e){message(e.message,true);}finally{if(button)button.disabled=false;}}
 el('login-form').onsubmit=e=>{e.preventDefault();guarded(e.submitter,async()=>{
@@ -494,7 +494,7 @@ el('editor-form').onsubmit=async e=>{
   if(photoFile){el('save-message').textContent='Enviando e ajustando a foto…';saved=await uploadProfilePhoto(saved,photoFile);}
   else if(photoRemoval){saved=await removeProfilePhoto(saved);}
   if(isAdmin)await loadRows();else{rows=[saved];renderCards();}
-  await loadDirectory();el('editor').close();message('Cadastro e foto salvos no banco online com sucesso.');
+  await loadDirectory();el('editor').close();window.dispatchEvent(new Event('services-published'));message('Cadastro e foto salvos no banco online com sucesso.');
  }catch(error){el('save-message').textContent=error.message;}finally{el('save').disabled=false;}
 };
 el('list').onclick=e=>{
@@ -535,7 +535,12 @@ el('logout').onclick=()=>guarded(el('logout'),async()=>{
  if(session?.access_token)await request('/auth/v1/logout',{method:'POST'}).catch(()=>{});
  localStorage.removeItem('assibrece-auth');sessionStorage.removeItem('assibrece-key');sessionStorage.removeItem('church-admin-token');session=null;personalKey='';adminToken='';adminUI();await boot();
 });
+window.assibreceAdmin={
+ edit:async id=>{if(!isAdmin)throw Error('Entre como administrador.');await editContact(id);},
+ remove:async id=>{if(!isAdmin)throw Error('Entre como administrador.');if(!contacts.some(x=>x.id===id))await loadDirectory();await deleteMember(id);window.dispatchEvent(new Event('services-published'));}
+};
 window.addEventListener('assibrece-session',boot);
 boot();
 if(personalKey||new URLSearchParams(location.search).get('aba')==='assibrece')goView('assibrece');
 })();
+
